@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dashboard administrativo con métricas y gráficas de rendimiento.">
+  <title>Dashboard Administrativo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen font-sans">
+
+  <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+    
+    <header class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+      <p class="text-gray-500 mt-1">Bienvenido de nuevo, administrador.</p>
+    </header>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" aria-label="Métricas principales">
+
+      <article class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 transition-all hover:-translate-y-1 hover:shadow-md">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Usuarios Totales</h2>
+          <span class="text-xs font-semibold bg-green-100 text-green-700 px-2.5 py-0.5 rounded-full" aria-label="Aumento del 12%">+12%</span>
+        </div>
+        <p class="text-4xl font-bold text-gray-900 mb-2">8,249</p>
+        <p class="text-sm text-gray-500">Aumentó 1,093 esta semana</p>
+      </article>
+
+      <article class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 transition-all hover:-translate-y-1 hover:shadow-md">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Ingresos</h2>
+          <span class="text-xs font-semibold bg-green-100 text-green-700 px-2.5 py-0.5 rounded-full" aria-label="Aumento del 8%">+8%</span>
+        </div>
+        <p class="text-4xl font-bold text-gray-900 mb-2">$24,780</p>
+        <p class="text-sm text-gray-500">$2,567 más que el mes pasado</p>
+      </article>
+
+      <article class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 transition-all hover:-translate-y-1 hover:shadow-md">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Sesiones Activas</h2>
+          <span class="text-xs font-semibold bg-red-100 text-red-700 px-2.5 py-0.5 rounded-full" aria-label="Disminución del 3%">-3%</span>
+        </div>
+        <p class="text-4xl font-bold text-gray-900 mb-2">1,342</p>
+        <p class="text-sm text-gray-500">42 menos que ayer</p>
+      </article>
+
+      <article class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 transition-all hover:-translate-y-1 hover:shadow-md">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Tasa de Conversión</h2>
+          <span class="text-xs font-semibold bg-green-100 text-green-700 px-2.5 py-0.5 rounded-full" aria-label="Aumento del 5%">+5%</span>
+        </div>
+        <p class="text-4xl font-bold text-gray-900 mb-2">24.8%</p>
+        <p class="text-sm text-gray-500">1.2% más que el promedio</p>
+      </article>
+
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6" aria-label="Gráficas detalladas">
+
+      <article class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <h3 class="text-lg font-bold text-gray-900 mb-4">Crecimiento de Usuarios</h3>
+        <div class="relative h-72 w-full">
+          <canvas id="lineChart" aria-label="Gráfica de línea mostrando el crecimiento de usuarios" role="img"></canvas>
+        </div>
+      </article>
+
+      <article class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <h3 class="text-lg font-bold text-gray-900 mb-4">Ingresos Mensuales</h3>
+        <div class="relative h-72 w-full">
+          <canvas id="barChart" aria-label="Gráfica de barras mostrando los ingresos mensuales" role="img"></canvas>
+        </div>
+      </article>
+
+    </section>
+
+  </main>
+
+  <script>
+    // Aseguramos que el DOM esté cargado antes de inicializar los gráficos
+    document.addEventListener('DOMContentLoaded', () => {
+      
+      const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top' },
+          tooltip: {
+            mode: 'index',
+            intersect: false,
+          }
+        },
+        interaction: {
+          mode: 'nearest',
+          axis: 'x',
+          intersect: false
+        },
+        scales: {
+          y: { beginAtZero: true }
+        }
+      };
+
+      const monthsLabels = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+      // Inicialización de Gráfica de Línea (Crecimiento de Usuarios)
+      const initLineChart = () => {
+        const ctx = document.getElementById('lineChart').getContext('2d');
+        new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: monthsLabels,
+            datasets: [
+              {
+                label: 'Usuarios 2024',
+                data: [5000, 5500, 6000, 6200, 6800, 7200, 7500, 8000, 8249, 8500, 8800, 9100],
+                borderColor: '#3b82f6', // Tailwind blue-500
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                borderWidth: 2,
+                tension: 0.4,
+                fill: true,
+                pointRadius: 3,
+                pointHoverRadius: 6
+              },
+              {
+                label: 'Usuarios 2023',
+                data: [4000, 4200, 4500, 4800, 5100, 5400, 5600, 5900, 6200, 6500, 6800, 7000],
+                borderColor: '#9ca3af', // Tailwind gray-400
+                backgroundColor: 'rgba(156, 163, 175, 0.1)',
+                borderWidth: 2,
+                borderDash: [5, 5], // Línea punteada para el año anterior
+                tension: 0.4,
+                fill: true,
+                pointRadius: 0,
+                pointHoverRadius: 5
+              }
+            ]
+          },
+          options: chartOptions
+        });
+      };
+
+      // Inicialización de Gráfica de Barras (Ingresos Mensuales)
+      const initBarChart = () => {
+        const ctx = document.getElementById('barChart').getContext('2d');
+        new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: monthsLabels,
+            datasets: [{
+              label: 'Ingresos 2024 ($)',
+              data: [15000, 16500, 18000, 19500, 21000, 22500, 23000, 24000, 24780, 26000, 27500, 29000],
+              backgroundColor: '#3b82f6', // Tailwind blue-500
+              borderRadius: 4, // Bordes redondeados en las barras
+              hoverBackgroundColor: '#2563eb' // Tailwind blue-600 al pasar el mouse
+            }]
+          },
+          options: chartOptions
+        });
+      };
+
+      // Ejecutar inicializaciones
+      initLineChart();
+      initBarChart();
+    });
+  </script>
+
+</body>
+</html>
